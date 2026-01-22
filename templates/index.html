@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Davlatlar Ro'yxati</title>
+    <style>
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        img { width: 50px; height: auto; }
+        .btn { padding: 5px 10px; text-decoration: none; color: white; border-radius: 4px; }
+        .btn-add { background-color: green; }
+        .btn-edit { background-color: orange; }
+        .btn-delete { background-color: red; }
+        .btn-detail { background-color: green; }
+    </style>
+</head>
+<body>
+
+    <h1>Davlatlar Ro'yxati</h1>
+
+    <a href="{% url 'create' %}" class="btn btn-add">+ Yangi Davlat Qo'shish</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Bayroq</th>
+                <th>Nomi</th>
+                <th>Poytaxti</th>
+                <th>Aholi soni</th>
+                <th>Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in davlat %}
+            <tr>
+                <td>
+                    {% if item.bayrogi %}
+                        <img src="{{ item.bayrogi.url }}" alt="{{ item.nomi }}">
+                    {% else %}
+                        Rasm yo'q
+                    {% endif %}
+                </td>
+                <td>{{ item.nomi }}</td>
+                <td>{{ item.Poytaxti }}</td>
+                <td>{{ item.aholisoni }}</td>
+                <td>
+                    <a href="{% url 'update' item.id %}" class="btn btn-edit">Tahrirlash</a>
+                    <a href="{% url 'delete' item.id %}" class="btn btn-delete">O'chirish</a>
+                    <a href="{% url 'detail' item.id %}" class="btn btn-detail">Ko'rish</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>
