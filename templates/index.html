@@ -28,6 +28,7 @@
                 <th>Nomi</th>
                 <th>Poytaxti</th>
                 <th>Aholi soni</th>
+                <th>Rasmlar</th>
                 <th>Amallar</th>
             </tr>
         </thead>
@@ -44,6 +45,13 @@
                 <td>{{ item.nomi }}</td>
                 <td>{{ item.Poytaxti }}</td>
                 <td>{{ item.aholisoni }}</td>
+                <td>
+                    {% if item.rasmlari %}
+                        <img src="{{ item.rasmlari.url }}">
+                    {% else %}
+                        Rasm yo'q
+                    {% endif %}
+                </td>
                 <td>
                     <a href="{% url 'update' item.id %}" class="btn btn-edit">Tahrirlash</a>
                     <a href="{% url 'delete' item.id %}" class="btn btn-delete">O'chirish</a>

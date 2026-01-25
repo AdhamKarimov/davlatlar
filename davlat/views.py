@@ -3,8 +3,6 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .forms import DavlatForm
 from .models import Davlat
 
-
-
 class Bosh(View):
     def get(self,request):
         davlat = Davlat.objects.all()
