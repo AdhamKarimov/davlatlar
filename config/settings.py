@@ -116,7 +116,7 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'adhamkarimov0000@gmail.com'
 EMAIL_HOST_PASSWORD = 'vtwg dyju gsit qjti'
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+DEFAULT_FROM_EMAIL = 'Davlat <adhamkarimov@gmail.com>'
 
 import os
 MEDIA_URL='/media/'

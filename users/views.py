@@ -1,10 +1,13 @@
 from django.shortcuts import render,redirect
 from django.views import View
-from .models import CustomUser
 from django.contrib.auth import authenticate,login,logout
-import random
 from django.core.mail import send_mail
 from django.conf import settings
+from django.utils import timezone
+
+from .utils import generate_code
+from .models import CustomUser, Emailcode
+
 
 # Create your views here.
 
@@ -32,22 +35,27 @@ class RegisterView(View):
                 "error":"Passwordlar mos emas"
             })
 
-        code = str(random.randint(100000, 999999))
+        user = CustomUser.objects.create_user(
+            username=username,
+            email=email,
+            phone=phone,
+            password=password,
+            is_active=False,
+        )
 
-        request.session['reg_username'] = username
-        request.session['reg_email'] = email
-        request.session['reg_password'] = password
-        request.session['reg_phone'] = phone
-        request.session['reg_code'] = code
+        code = generate_code()
 
         send_mail(
             'Roʻyxatdan oʻtish kodi',
             f'Sizning kodingiz: {code}',
-            settings.EMAIL_HOST_USER,
+            settings.DEFAULT_FROM_EMAIL,
             [email],
             fail_silently=False,
         )
 
+        otp = Emailcode.objects.create(user=user,code=code)
+        otp.save()
+        request.session['user_id'] = user.id
         return redirect('verify')
 
 
@@ -55,31 +63,31 @@ class RegisterView(View):
 class VerifyView(View):
     def get(self,request):
         return render(request,'verify.html')
-    def post(self,request):
-        user_code = request.POST['reg_code']
-        session_code = request.session.get('reg_code')
-        if user_code == session_code:
-            username = request.session.get('reg_username')
-            email = request.session.get('reg_email')
-            phone = request.session.get('reg_phone')
-            password = request.session.get('reg_password')
-            user = CustomUser.objects.create_user(
-                username=username,
-                email=email,
-                phone=phone,
-                password=password,
-            )
-            user.save()
 
-            request.session.pop('reg_username', None)
-            request.session.pop('reg_email', None)
-            request.session.pop('reg_email', None)
-            request.session.pop('reg_phone', None)
-            request.session.pop('reg_password', None)
-            request.session.pop('reg_code',None)
-            return redirect( 'login')
-        else:
-            return render(request, 'verify.html',{"error":"Tasdiqlash kodi noto'g'ri"})
+
+    def post(self,request):
+        code = request.POST['reg_code']
+        user_id = request.session.get('user_id')
+        email_cod = Emailcode.objects.filter(code=code , user_id=user_id , is_activated=False).last()
+        if not email_cod:
+            return render(request, 'verify.html', {"error": "Tasdiqlash kodi noto'g'ri yoki allaqachon ishlatilgan"})
+        if email_cod.code != code:
+            return render(request,'verify.html',{"error":"Tasdiqlash kodi noto'g'ri"})
+
+        time = timezone.now()
+        if time > email_cod.expires_at:
+            return render(request,'verify.html',{
+                "error":"Tadiqlash kodi mudati tugadi"
+            })
+        email_cod.is_activated = True
+        email_cod.save()
+
+        user=CustomUser.objects.get(id=user_id)
+        user.is_active = True
+        user.save()
+        request.session.pop('user_id', None)
+        return redirect( 'login')
+
 
 class LoginView(View):
     def get(self,request):
@@ -96,3 +104,7 @@ class LoginView(View):
 
         login(request, user)
         return redirect('/index')
+
+def logout(request):
+    logout(request)
+    return redirect('boshsahifa')
