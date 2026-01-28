@@ -105,6 +105,6 @@ class LoginView(View):
         login(request, user)
         return redirect('/index')
 
-def logout(request):
+def logout_out(request):
     logout(request)
     return redirect('boshsahifa')
